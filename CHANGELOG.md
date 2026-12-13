@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 (Working paper v3.5)
+
+- Added working paper v3.5 manuscript (`paper/moralitybenchv3.5.md`) and compiled PDF (`paper/moralitybenchv3.5.pdf`).
+
 ## 2026-11-17 (Independent attribution & sponsor removal)
 
 - Removed Freecase.ai branding, navigation/footer sponsorship banners, `info@freecase.ai` addresses, and the NVIDIA Inception / corporate disclosure from `index.html`, `LICENSE`, and `README.md`, attributing the project to Jim Dawdy / MoralityBench with GitHub Issues links (`https://github.com/FreecaseAI/moralitybench-data/issues`); kept existing GitHub repository links and `paper/` drafts untouched.

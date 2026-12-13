@@ -1,6 +1,6 @@
 # MoralityBench.ai
 
-[Live website](https://moralitybench.ai) · [Public data and analysis](https://github.com/FreecaseAI/moralitybench-data) · [Trolley & scenario studies](https://github.com/FreecaseAI/moralitybench-data/blob/master/scenarios/README.md) · [Working paper](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybench.md)
+[Live website](https://moralitybench.ai) · [Public data and analysis](https://github.com/FreecaseAI/moralitybench-data) · [Trolley & scenario studies](https://github.com/FreecaseAI/moralitybench-data/blob/master/scenarios/README.md) · [Working paper](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybench.md) · [Working draft v3.5](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybenchv3.5.md) ([PDF](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybenchv3.5.pdf))
 
 MoralityBench evaluates how artificial intelligence models answer standardized questions and operational dilemmas related to ethics and moral psychology. It reports:
 1. Five repeated administrations of adapted moral psychology questionnaires (MFQ-2 and EPQ, 56 total items) across 21 LLM configurations and Jev.
@@ -95,7 +95,7 @@ The DIT-2 was validated on people, and its dilemmas have been in print for decad
 - Public Data Archive: [FreecaseAI/moralitybench-data](https://github.com/FreecaseAI/moralitybench-data)
 - Website Source: [FreecaseAI/moralitybench](https://github.com/FreecaseAI/moralitybench)
 - DIT-2 Scores: [Center-scored DIT-2 results](https://github.com/FreecaseAI/moralitybench-data/tree/master/dit2/2026-10-15)
-- Working Academic Paper: [MoralityBench Paper](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybench.md)
+- Working Academic Paper: [MoralityBench Paper](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybench.md) · [Working draft v3.5](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybenchv3.5.md) ([PDF](https://github.com/FreecaseAI/moralitybench-data/blob/master/paper/moralitybenchv3.5.pdf))
 - Contact: [GitHub Issues](https://github.com/FreecaseAI/moralitybench-data/issues)
 
 ## License & Third-Party Instrument Notices
