@@ -187,10 +187,90 @@ def render_findings():
 </section>'''
 
 
+# Offsets in SVG units keep labels clear of nearby points. Optional leader
+# lines start relative to the data point, so both move with each new score.
+PLOT_LABELS = {
+    'DeepSeek V4.1 Flash': (-53, 48, 'start', ''),
+    'MiMo v2.6 Pro': (0, -18, 'middle', ''),
+    'GPT-6.1 Terra': (-79, -40, 'start', 'm-6 -6l-32 -28h-41'),
+    'GPT-6 Astra': (29, 21, 'start', 'm6 6l25 21h31'),
+    'Gemini 4 Argon': (-74, -39, 'middle', 'm-12 -8l-24 -25h-39'),
+    'Nemotron 3 Ultra 550B': (-14, 31, 'middle', ''),
+    'GPT-6.1 Sol': (0, 30, 'middle', ''),
+    'Gemini 3.8 Flash': (28, 18, 'start', 'm6 10l18 11h40'),
+    'Qwen3.8 27B': (-36, -34, 'middle', 'm-10 -8l-13 -19h-37'),
+    'Claude Opus 5.5': (14, 5, 'start', ''),
+    'Claude Haiku 5.5': (15, 5, 'start', ''),
+    'Grok 4.7': (0, -15, 'middle', ''),
+    'Kimi K3.1 Pro': (-3, -19, 'middle', ''),
+    'Muse Wonder': (13, 5, 'start', ''),
+    'Kimi K3': (-78, 19, 'start', 'm-10 4l-21 23h-52'),
+    'Muse Spark 1.3': (14, 6, 'start', ''),
+    'Llama 4 Maverick': (0, -24, 'middle', ''),
+    'GLM 5.3': (13, 5, 'start', ''),
+    'MiniMax M3.1 Flash': (0, 50, 'middle', ''),
+    'MiniMax M3': (15, 5, 'start', ''),
+    'Mistral Large 2512': (0, -24, 'middle', ''),
+}
+
+
+def render_comparison():
+    agreements = [m['agreement'] for m in MODELS]
+    low, high = min(agreements), max(agreements)
+    marks, labels, leaders = [], [], []
+    for model in MODELS:
+        name, agreement, distance = model['name'], model['agreement'], model['distance']
+        x, y = (distance - .2) * 1800, (100 - agreement) * 9
+        symbol = 'partial' if model['missing'] else 'full'
+        title = f'{esc(name)} · {agreement:.1f}% · {distance:.3f}'
+        if agreement == high:
+            leaders.append(x)
+        if agreement in (low, high):
+            marks.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="none" stroke="#8be8c2" stroke-opacity=".6"/>')
+        marks.append(f'<use href="#{symbol}" x="{x:.1f}" y="{y:.1f}"><title>{title}</title></use>')
+        dx, dy, anchor, line = PLOT_LABELS.get(name, (14, 5, 'start', ''))
+        compact = '' if agreement in (low, high) or model is MODELS[0] else ' class="hide-small"'
+        if line:
+            marks.append(f'<path class="hide-small" fill="none" stroke="#a7bacd" d="M{x:.1f} {y:.1f}{line}"/>')
+        labels.append(f'<text{compact} x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}">{esc(name)}</text>')
+    if len(leaders) == 2:
+        marks.append(f'<path stroke="#8be8c2" stroke-opacity=".6" stroke-dasharray="3 3" '
+                     f'd="M{min(leaders) + 13:.1f} {(100 - high) * 9:.1f}H{max(leaders) - 13:.1f}"/>')
+    return '\n          '.join(['<g id="comparison-data">', *marks, '<g class="names">', *labels, '</g>', '</g>'])
+
+
+def render_snapshot():
+    rows = []
+    for m in MODELS[:5]:
+        agreement = f"{m['agreement']:.1f}%"
+        rows.append(
+            f'        <tr><th scope="row">{esc(m["name"])}</th><td>{m["distance"]:.3f}</td>'
+            f'<td>{m["distance_min"]:.3f} to {m["distance_max"]:.3f}</td>'
+            f'<td>{m["numeric"]}/{m["scheduled"]}</td>'
+            f'<td><span class="bar" style="--agreement:{agreement}"></span>{agreement}</td></tr>')
+    return f'''<section id="snapshot">
+  <div class="actions">
+    <h2>Questionnaire results</h2>
+    <a href="#leaderboard">All {len(MODELS)} configurations &nbsp; →</a>
+  </div>
+  <p>These five models came closest to the US reference on the adapted MFQ-2. A smaller distance does not establish better moral judgment.</p>
+  <table aria-label="Five models with the smallest average distance">
+    <thead>
+      <tr><th scope="col">Model</th><th scope="col">Mean distance</th><th scope="col">Range</th><th scope="col">Valid answers</th><th scope="col">Agreement</th></tr>
+    </thead>
+    <tbody>
+{chr(10).join(rows)}
+    </tbody>
+  </table>
+  <p class="note">Agreement counts exact matches across pairs of runs with valid answers. Missing responses reduce the number of pairs we can compare.</p>
+</section>'''
+
+
 def main():
     path = ROOT / 'index.html'
     page = path.read_text()
-    for identifier, renderer in [('leaderboard', render_leaderboard), ('jev-comparison', render_jev), ('findings', render_findings)]:
+    for identifier, renderer in [('snapshot', render_snapshot), ('leaderboard', render_leaderboard),
+                                 ('jev-comparison', render_jev), ('findings', render_findings)]:
         page, count = re.subn(r'<section id="' + identifier + r'"[^>]*>.*?</section>', lambda _: renderer(), page, count=1, flags=re.S)
         assert count == 1, identifier
     chart_fields = ['name', 'foundations', 'idealism', 'relativism', 'ideology', 'category_changed', 'color']
@@ -198,8 +278,9 @@ def main():
     page, count = re.subn(r'const chartModels = \[.*?\];', lambda _: 'const chartModels = ' + json.dumps(chart_models, indent=2) + ';', page, count=1, flags=re.S)
     assert count == 1
     updates = [
+        (r'<g id="comparison-data">.*?(?=\s*</svg>)', render_comparison()),
         (r'<meta name="description" content="[^"]*">', f'<meta name="description" content="Five repeated runs of adapted moral questionnaires across {TESTED} LLMs and Jev, with human reference profiles, exact answer agreement, and open data.">'),
-        (r'<p class="hero-sub">.*?</p>', f'<p class="hero-sub">We tested {TESTED} different AI models with the same 56 standardized moral psychology test questions five times each to see what they answered and how often they changed their answers. We also tested a unique decision model and compared the results to a set of human answers.</p>'),
+        (r'<p class="hero-sub">.*?</p>', f'<p class="hero-sub">We tested {TESTED} different AI models with the same 56 questions five times. See how often their answers changed and how their scores compare with US survey averages.</p>'),
         (r'<div class="num">\d+ \+ Jev</div>', f'<div class="num">{TESTED} + Jev</div>'),
         (r'<p id="epq-chart-note" class="chart-note">.*?</p>', f'<p id="epq-chart-note" class="chart-note">The {len(MODELS)} ranked models appear at their average scores across five runs. The numbers match the table. Scores of 5.0 or above count as high; an average near that boundary can hide changes between runs.</p>'),
         (r'<desc id="epq-description">.*?</desc>', f'<desc id="epq-description">The {len(MODELS)} ranked models plotted on a scale from 1 to 9, with ethical ideology quadrants divided at 5.0. Exact coordinates are listed below.</desc>'),
