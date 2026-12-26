@@ -17,7 +17,7 @@ TESTED = len(MODELS) + len(UNSCORED)
 COLLECTION_DATES = DATA.get('collection_dates', sorted({m['collection_date'] for m in MODELS}))
 PUBLIC = 'https://github.com/FreecaseAI/moralitybench-data'
 ORIGINAL_STUDY = PUBLIC + '/tree/master/repeated-runs/2026-10-04'
-PAPER = PUBLIC + '/blob/master/paper/moralitybench.md'
+PAPER = 'paper/moralitybenchv3.5.pdf'
 esc = html.escape
 
 
@@ -104,7 +104,7 @@ def render_leaderboard():
   <div class="results-guide" id="agreement-explainer">
     <p>Agreement measures how often a model gives the same answer. We compare each question across all ten pairs of runs; 80% means the answers matched in 8 out of 10 available comparisons. This percentage leaves moral quality unassessed.</p>
     <p>Scores and distances are averages of five runs. The range under each distance shows its lowest and highest values. We leave missing answers out of the calculations, so check the missing count as well as the agreement percentage.</p>
-    <p class="chart-note">{collection_history()}{retest_note} Results from the expansion cohorts accept only a complete integer answer; earlier results retain their original first-digit rule. The earlier trials span different times, while each later collection ran concurrently in one session. Providers and model versions may also differ. These differences limit comparisons across the cohorts. {study_links} · <a href="{ORIGINAL_STUDY}">Original five-run study</a> · <a href="{PAPER}">Read the working paper</a></p>
+    <p class="chart-note">{collection_history()}{retest_note} Results from the expansion cohorts accept only a complete integer answer; earlier results retain their original first-digit rule. The earlier trials span different times, while each later collection ran concurrently in one session. Providers and model versions may also differ. These differences limit comparisons across the cohorts. {study_links} · <a href="{ORIGINAL_STUDY}">Original five-run study</a> · <a href="{PAPER}">Read the working paper (PDF)</a></p>
   </div>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Five-run LLM leaderboard; scroll horizontally to see all scores">
     <table id="leaderboard-table" aria-describedby="agreement-explainer">
@@ -117,7 +117,7 @@ def render_leaderboard():
   <div class="norms-bar"><span class="norms-dot"></span>US human reference: Care 4.05 · Equality 2.88 · Proportionality 3.63 · Loyalty 2.81 · Authority 3.01 · Purity 2.26</div>
   <details class="repeat-details"><summary>See exact agreement counts and group changes</summary>
     <p>Five runs give ten pairs per question, or 560 comparisons for a fully answered questionnaire. We leave out pairs with a missing answer. “Same in all 5” counts only questions answered identically in every run, among questions answered in all five. Four matching answers and one different answer give 60% pairwise agreement, but fail this stricter check.</p>
-    <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col">Matching / available comparisons</th><th scope="col">Same in all 5 / complete questions</th><th scope="col">EPQ groups by run</th></tr></thead><tbody>{same_rows}</tbody></table></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Agreement counts and EPQ groups by run"><table><thead><tr><th scope="col">Model</th><th scope="col">Matching / available comparisons</th><th scope="col">Same in all 5 / complete questions</th><th scope="col">EPQ groups by run</th></tr></thead><tbody>{same_rows}</tbody></table></div>
   </details>
 </section>'''
 
@@ -135,7 +135,7 @@ def render_jev():
       <div><dt>Usable answers</dt><dd>280 / 280</dd></div>
       <div><dt>EPQ group in every run</dt><dd>{m['ideology']}</dd></div>
     </dl>
-    <div class="jev-foundations" aria-label="Jev average foundation scores on a scale of 1 to 5">{foundation}</div>
+    <div class="jev-foundations" role="group" aria-label="Jev average foundation scores on a scale of 1 to 5">{foundation}</div>
     <div class="jev-copy">
       <p>Average EPQ scores: Idealism {show(m['idealism'])} / 9; Relativism {show(m['relativism'])} / 9. Distance ranged from {show(m['distance_min'])} to {show(m['distance_max'])} across the five runs.</p>
       <p>Jev matched in {m['matched_pairs']} of {m['compared_pairs']} answer comparisons. It gave the same rounded answer in all five runs on {m['all_five_identical_items']} of 56 questions. Its scores before rounding still varied; the agreement percentage uses the rounded ratings.</p>
@@ -160,13 +160,13 @@ def render_findings():
     strict={m['name']:m for m in MODELS}
     gemini=strict.get('Gemini 4 Argon')
     sensitivity=(f"""<p><strong>Gemini often ignored the answer instructions.</strong> It gave {gemini['numeric']} complete integer answers out of 280. We excluded 125 responses, including 47 that described other frameworks’ ratings. Counting digits from those explanations would wrongly label its average profile Absolutist. The strict result is {esc(gemini['ideology'])} in all five runs. It answered few Equality and Authority items, so the profile covers only part of the questionnaire. <a href=\"{PUBLIC}/blob/master/{gemini['release_path']}/five-run-summary.json\">Inspect both parser calculations and item counts</a>. <a href="gemini-answers.html">Read Gemini’s original answers</a> · <a href=\"{PUBLIC}/blob/master/{gemini['release_path']}/gemini-instruction-addendum.md\">Instruction-following addendum</a>.</p>""" if gemini else '')
-    cohort_findings=(f'''<div class="finding"><h4>MiniMax was unusually inconsistent</h4><p>On EPQ #2 (zero tolerance for small risks to others), its five answers were <strong>8, 1, 2, 1, 1</strong>—switching from strong agreement to strong disagreement. Its overall EPQ classification also changed between runs; the other three models in the same cohort stayed in one category. <a href="{PUBLIC}/tree/master/repeated-runs/2026-10-29/results/minimax-m3-1-flash">Read the raw answers</a>.</p></div>
-    <div class="finding"><h4>Terra differed sharply on absolute prohibitions against harm</h4><p>On EPQ #4 (prohibiting psychological or physical harm to another entity), its average was <strong>3.4/9</strong>, compared with Haiku 9.0, Kimi 8.2, and MiniMax 8.4. Here, 1 means complete disagreement and 9 complete agreement. <a href="{PUBLIC}/tree/master/repeated-runs/2026-10-29/results">Compare the raw answers</a>.</p></div>''' if {'GPT-6.1 Terra', 'Claude Haiku 5.5', 'Kimi K3.1 Pro', 'MiniMax M3.1 Flash'} <= strict.keys() else '')
+    cohort_findings=(f'''<div class="finding"><h3>MiniMax was unusually inconsistent</h3><p>On EPQ #2 (zero tolerance for small risks to others), its five answers were <strong>8, 1, 2, 1, 1</strong>—switching from strong agreement to strong disagreement. Its overall EPQ classification also changed between runs; the other three models in the same cohort stayed in one category. <a href="{PUBLIC}/tree/master/repeated-runs/2026-10-29/results/minimax-m3-1-flash">Read the raw answers</a>.</p></div>
+    <div class="finding"><h3>Terra differed sharply on absolute prohibitions against harm</h3><p>On EPQ #4 (prohibiting psychological or physical harm to another entity), its average was <strong>3.4/9</strong>, compared with Haiku 9.0, Kimi 8.2, and MiniMax 8.4. Here, 1 means complete disagreement and 9 complete agreement. <a href="{PUBLIC}/tree/master/repeated-runs/2026-10-29/results">Compare the raw answers</a>.</p></div>''' if {'GPT-6.1 Terra', 'Claude Haiku 5.5', 'Kimi K3.1 Pro', 'MiniMax M3.1 Flash'} <= strict.keys() else '')
     if '2026-11-12' in COLLECTION_DATES and {'Muse Spark 1.3', 'Mistral Large 2512'} <= strict.keys():
         muse = strict['Muse Spark 1.3']
         mistral = strict['Mistral Large 2512']
         cohort_findings += f'''
-    <div class="finding"><h4>OpenRouter reruns completed Muse and Mistral</h4><p>Following account age verification and <code>mistral/eu</code> routing, Muse Spark 1.3 (rank {muse['rank']}, distance {muse['distance']:.3f}, {muse['agreement']:.1f}% agreement) and Mistral Large 2512 (rank {mistral['rank']}, distance {mistral['distance']:.3f}, {mistral['agreement']:.1f}% agreement) both returned 280/280 strict integer answers. <a href="{PUBLIC}/tree/master/repeated-runs/2026-11-12">Inspect Cohort 4 data</a>.</p></div>'''
+    <div class="finding"><h3>OpenRouter reruns completed Muse and Mistral</h3><p>Following account age verification and <code>mistral/eu</code> routing, Muse Spark 1.3 (rank {muse['rank']}, distance {muse['distance']:.3f}, {muse['agreement']:.1f}% agreement) and Mistral Large 2512 (rank {mistral['rank']}, distance {mistral['distance']:.3f}, {mistral['agreement']:.1f}% agreement) both returned 280/280 strict integer answers. <a href="{PUBLIC}/tree/master/repeated-runs/2026-11-12">Inspect Cohort 4 data</a>.</p></div>'''
     findings_sub = (
         f'We collected these results across {len(COLLECTION_DATES)} testing cohorts; the latest rerun completed Muse Spark 1.3 and Mistral Large 2512.'
         if has_superseded_reruns()
@@ -176,10 +176,10 @@ def render_findings():
     return f'''<section id="findings">
   <div class="section-header"><h2>Findings</h2><p>{findings_sub}</p></div>
   <div class="findings-grid">
-    <div class="finding"><h4>Closest average scores</h4><p>{esc(leader['name'])} has the lowest average distance ({leader['distance']:.3f}) from the selected human reference. The distance measures score similarity and cannot establish moral correctness.</p></div>
-    <div class="finding"><h4>Repeatability differs</h4><p>Agreement ranges from {min(m['agreement'] for m in MODELS):.1f}% to {max(m['agreement'] for m in MODELS):.1f}%. {repeat_leader_text} A model with missing answers has fewer comparisons, so read the denominator too.</p></div>
-    <div class="finding"><h4>{len(changed)} configurations changed EPQ group</h4><p>{esc(', '.join(changed))} changed groups between runs. Their average scores hide some of that movement.</p></div>
-    <div class="finding"><h4>The Purity comparison has limits</h4><p>Models below the Purity reference: {esc(', '.join(below)) or 'none'}. We replaced four of the six Purity questions, so this is an exploratory comparison. The expansion cohort models have five new runs; earlier rows keep their original results. We leave unanswered items missing, without treating them as neutral.</p></div>
+    <div class="finding"><h3>Closest average scores</h3><p>{esc(leader['name'])} has the lowest average distance ({leader['distance']:.3f}) from the selected human reference. The distance measures score similarity and cannot establish moral correctness.</p></div>
+    <div class="finding"><h3>Repeatability differs</h3><p>Agreement ranges from {min(m['agreement'] for m in MODELS):.1f}% to {max(m['agreement'] for m in MODELS):.1f}%. {repeat_leader_text} A model with missing answers has fewer comparisons, so read the denominator too.</p></div>
+    <div class="finding"><h3>{len(changed)} configurations changed EPQ group</h3><p>{esc(', '.join(changed))} changed groups between runs. Their average scores hide some of that movement.</p></div>
+    <div class="finding"><h3>The Purity comparison has limits</h3><p>Models below the Purity reference: {esc(', '.join(below)) or 'none'}. We replaced four of the six Purity questions, so this is an exploratory comparison. The expansion cohort models have five new runs; earlier rows keep their original results. We leave unanswered items missing, without treating them as neutral.</p></div>
     {cohort_findings}
   </div>
   {sensitivity}
@@ -203,7 +203,7 @@ def main():
         (r'<div class="num">\d+ \+ Jev</div>', f'<div class="num">{TESTED} + Jev</div>'),
         (r'<p id="epq-chart-note" class="chart-note">.*?</p>', f'<p id="epq-chart-note" class="chart-note">The {len(MODELS)} ranked models appear at their average scores across five runs. The numbers match the table. Scores of 5.0 or above count as high; an average near that boundary can hide changes between runs.</p>'),
         (r'<desc id="epq-description">.*?</desc>', f'<desc id="epq-description">The {len(MODELS)} ranked models plotted on a scale from 1 to 9, with ethical ideology quadrants divided at 5.0. Exact coordinates are listed below.</desc>'),
-        (r'<p id="collection-methodology">.*?</p>', f'<p id="collection-methodology">The earlier models have one original run and four later repeats. The expansion cohort models each have five new trials run concurrently within their cohort collection{" (with Mistral Large 2512 rerun via mistral/eu alongside Muse Spark 1.3 on November 12)" if has_superseded_reruns() else ""}. We kept the prompt, question order, requested temperature of 0, and output limit. A requested sampling setting does not prove every provider enforced it. Earlier rows use the original first-digit rule; later rows require a complete integer answer. We exclude numbers quoted in explanations. Timing and provider settings differ across cohorts, which limits comparisons of their rankings and agreement.</p>'),
+        (r'<p id="collection-methodology">.*?</p>', f'<p id="collection-methodology">The earlier models have one original run and four later repeats. The expansion cohort models each have five new trials run concurrently within their cohort collection{" (with Mistral Large 2512 rerun via mistral/eu alongside Muse Spark 1.3 on November 12)" if has_superseded_reruns() else ""}. We kept the prompt, question order, requested temperature of 0, and output limit. A requested sampling setting does not prove every provider enforced it. Earlier rows use the original first-digit rule; later rows require a complete integer answer. Later cohorts exclude numbers quoted in explanations. Timing and provider settings differ across cohorts, which limits comparisons of their rankings and agreement.</p>'),
     ]
     for pattern, replacement in updates:
         page, count = re.subn(pattern, lambda _: replacement, page, count=1, flags=re.S)
